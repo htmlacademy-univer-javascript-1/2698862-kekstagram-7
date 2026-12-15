@@ -1,0 +1,26 @@
+import { renderGallery } from './gallery.js';
+import { getData, sendData } from './api.js';
+import { showAlert, debounce } from './util.js';
+import { setOnFormSubmit, hideModal } from './form.js';
+import { showSuccessMessage, showErrorMessage } from './message.js';
+import { initFilters, getFilteredPictures } from './filter.js';
+
+setOnFormSubmit(async (data) => {
+  try {
+    await sendData(data);
+    hideModal();
+    showSuccessMessage();
+  } catch (err) {
+    showErrorMessage();
+  }
+});
+
+getData()
+  .then((data) => {
+    const debouncedRenderGallery = debounce(renderGallery);
+    initFilters(data, debouncedRenderGallery);
+    renderGallery(getFilteredPictures());
+  })
+  .catch((err) => {
+    showAlert(err.message);
+  });

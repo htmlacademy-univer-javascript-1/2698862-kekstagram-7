@@ -104,6 +104,7 @@ const onSliderUpdate = () => {
 
 const resetEffects = () => {
   chosenEffect = DEFAULT_EFFECT;
+  imageElement.className = '';
   updateSlider();
 };
 

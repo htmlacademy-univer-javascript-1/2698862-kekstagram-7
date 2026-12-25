@@ -1,4 +1,4 @@
-const BASE_URL = 'https://pages.academy';
+const BASE_URL = 'https://26.javascript.pages.academy/kekstagram';
 const Route = {
   GET_DATA: '/data',
   SEND_DATA: '/',

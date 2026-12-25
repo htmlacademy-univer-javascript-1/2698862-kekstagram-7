@@ -3,6 +3,7 @@ import { resetEffects } from './effect.js';
 import { isEscapeKey } from './util.js';
 
 const MAX_HASHTAG_COUNT = 5;
+const MAX_COMMENT_LENGTH = 140;
 const VALID_SYMBOLS = /^#[a-zа-яё0-9]{1,19}$/i;
 const FILE_TYPES = ['jpg', 'jpeg', 'png'];
 
@@ -10,6 +11,7 @@ const ErrorText = {
   INVALID_COUNT: `Максимум ${MAX_HASHTAG_COUNT} хэш-тегов`,
   NOT_UNIQUE: 'Хэш-теги должны быть уникальными',
   INVALID_PATTERN: 'Неправильный хэш-тег',
+  LONG_COMMENT: `Комментарий не длиннее ${MAX_COMMENT_LENGTH} символов`,
 };
 
 const SubmitButtonText = {
@@ -75,12 +77,15 @@ const onCancelButtonClick = () => {
 const onFileInputChange = () => {
   const file = fileField.files[0];
 
-  if (file && isValidType(file)) {
-    photoPreview.src = URL.createObjectURL(file);
-    effectsPreviews.forEach((preview) => {
-      preview.style.backgroundImage = `url('${photoPreview.src}')`;
-    });
+  if (!file || !isValidType(file)) {
+    fileField.value = '';
+    return;
   }
+
+  photoPreview.src = URL.createObjectURL(file);
+  effectsPreviews.forEach((preview) => {
+    preview.style.backgroundImage = `url('${photoPreview.src}')`;
+  });
   showModal();
 };
 
@@ -132,6 +137,14 @@ pristine.addValidator(
   true
 );
 
+const hasValidCommentLength = (value) => value.length <= MAX_COMMENT_LENGTH;
+
+pristine.addValidator(
+  commentField,
+  hasValidCommentLength,
+  ErrorText.LONG_COMMENT
+);
+
 const setOnFormSubmit = (callback) => {
   form.addEventListener('submit', async (evt) => {
     evt.preventDefault();
@@ -147,10 +160,5 @@ const setOnFormSubmit = (callback) => {
 
 fileField.addEventListener('change', onFileInputChange);
 cancelButton.addEventListener('click', onCancelButtonClick);
-form.addEventListener('reset', () => {
-  resetScale();
-  resetEffects();
-  pristine.reset();
-});
 
 export { setOnFormSubmit, hideModal };

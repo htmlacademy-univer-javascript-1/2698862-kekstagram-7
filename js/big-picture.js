@@ -1,3 +1,5 @@
+import { isEscapeKey } from './util.js';
+
 const COMMENTS_PER_PORTION = 5;
 
 const bigPicture = document.querySelector('.big-picture');
@@ -9,8 +11,6 @@ const commentTemplate = commentsList.querySelector('.social__comment');
 
 let commentsShown = 0;
 let comments = [];
-
-const isEscapeKey = (evt) => evt.key === 'Escape';
 
 const createComment = ({ avatar, name, message }) => {
   const comment = commentTemplate.cloneNode(true);
